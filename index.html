@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Partager mes dépôts avec le professeur</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 520px; margin: 50px auto; padding: 20px; text-align: center; background: #f6f8fa; color: #24292f; }
+    .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    button { background: #2da44e; color: white; border: none; padding: 14px 24px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer; width: 100%; }
+    button:hover { background: #2c974b; }
+    button:disabled { background: #94d3a2; cursor: not-allowed; }
+    .code-box { font-size: 28px; font-weight: bold; letter-spacing: 4px; background: #eff1f3; padding: 15px; border-radius: 8px; margin: 15px 0; user-select: all; }
+    .link { display: inline-block; margin-bottom: 15px; color: #0969da; font-weight: bold; }
+    #logs { text-align: left; margin-top: 20px; font-size: 14px; max-height: 250px; overflow-y: auto; background: #f6f8fa; padding: 10px; border-radius: 6px; display: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>📤 Partager mes dépôts GitHub</h2>
+    <p>Cliquez ci-dessous pour donner accès à vos dépôts privés à votre enseignant.</p>
+    
+    <button id="startBtn" onclick="startProcess()">Partager tous mes dépôts</button>
+    
+    <div id="authSection" style="display:none; margin-top: 20px;">
+      <p>1. Copiez ce code :</p>
+      <div class="code-box" id="userCode">----</div>
+      <p>2. Ouvrez GitHub pour valider :</p>
+      <a id="verifyLink" href="https://github.com" target="_blank" class="link">👉 Ouvrir la page de validation GitHub</a>
+      <p style="font-size: 13px; color: #57606a;">En attente de votre validation...</p>
+    </div>
+
+    <div id="logs"></div>
+  </div>
+
+  <script>
+    // ==========================================
+    // ⚙️ CONFIGURATION À REMPLIR PAR LE PROF
+    // ==========================================
+    const CLIENT_ID = 'Iv23liSH4FRJQv3TpP3r';      // Ex: Iv23liXXXXXXXXXX
+    const PROF_USERNAME = 'dledu';  // Votre identifiant GitHub
+    // ==========================================
+
+    // Note : GitHub bloque le CORS direct sur login/device, on utilise un proxy CORS public fiable ou un Cloudflare Worker.
+    const CORS_PROXY = 'https://corsproxy.io?'; 
+
+    const logsDiv = document.getElementById('logs');
+    function log(msg) {
+      logsDiv.style.display = 'block';
+      logsDiv.innerHTML += `<div>${msg}</div>`;
+    }
+
+    async function startProcess() {
+      const btn = document.getElementById('startBtn');
+      btn.disabled = true;
+
+      // Si l'élève a déjà validé son navigateur précédemment, on réutilise son token !
+      const savedToken = localStorage.getItem('gh_student_token');
+      if (savedToken) {
+        log('🔄 Session reconnue, partage en cours...');
+        const ok = await shareAllRepos(savedToken);
+        if (ok) { btn.disabled = false; return; }
+        localStorage.removeItem('gh_student_token'); // Token expiré, on recommence
+      }
+
+      // 1. Demande de code d'appareil à GitHub
+      const res = await fetch(CORS_PROXY + encodeURIComponent('https://github.com/code'), {
+        method: 'POST',
+        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ client_id: CLIENT_ID })
+      });
+      const data = await res.json();
+
+      document.getElementById('userCode').innerText = data.user_code;
+      document.getElementById('authSection').style.display = 'block';
+
+      // 2. Attente que l'élève valide le code sur GitHub
+      const interval = setInterval(async () => {
+        const tokenRes = await fetch(CORS_PROXY + encodeURIComponent('https://github.com'), {
+          method: 'POST',
+          headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            client_id: CLIENT_ID,
+            device_code: data.device_code,
+            grant_type: 'urn:ietf:params:oauth:grant-type:device_code'
+          })
+        });
+        const tokenData = await tokenRes.json();
+
+        if (tokenData.access_token) {
+          clearInterval(interval);
+          document.getElementById('authSection').style.display = 'none';
+          localStorage.setItem('gh_student_token', tokenData.access_token);
+          await shareAllRepos(tokenData.access_token);
+          btn.disabled = false;
+        }
+      }, (data.interval || 5) * 1000);
+    }
+
+    async function shareAllRepos(token) {
+      const headers = { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' };
+      const reposRes = await fetch('https://github.com', { headers });
+      
+      if (!reposRes.ok) return false;
+      const repos = await reposRes.json();
+
+      log(`📦 ${repos.length} dépôt(s) trouvé(s)...`);
+      for (const r of repos) {
+        const addRes = await fetch(`https://github.com{r.full_name}/collaborators/${PROF_USERNAME}`, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({ permission: 'push' })
+        });
+        if (addRes.ok || addRes.status === 204) {
+          log(`✅ Partagé : <b>${r.name}</b>`);
+        } else {
+          log(`⚠️ Erreur sur : ${r.name}`);
+        }
+      }
+      log('🎉 <b>Terminé ! Votre professeur a accès à tous vos dépôts.</b>');
+      return true;
+    }
+  </script>
+</body>
+</html>
