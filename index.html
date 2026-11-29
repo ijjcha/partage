@@ -4,8 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Partager mes dépôts avec le professeur</title>
+  <link rel="icon" href="favicon.ico">
   <style>
     body { font-family: system-ui, sans-serif; max-width: 520px; margin: 50px auto; padding: 20px; text-align: center; background: #f6f8fa; color: #24292f; }
+    .card, .help { box-sizing: border-box; }
     .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
     button { background: #2da44e; color: white; border: none; padding: 14px 24px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer; width: 100%; }
     button:hover { background: #2c974b; }
@@ -16,6 +18,11 @@
     #session a { color: #cf222e; cursor: pointer; }
     .code-box { font-size: 28px; font-weight: bold; letter-spacing: 4px; background: #eff1f3; padding: 15px; border-radius: 8px; margin: 15px 0; user-select: all; }
     .link { display: inline-block; margin-bottom: 15px; color: #0969da; font-weight: bold; }
+    .help { text-align: left; margin-top: 24px; font-size: 14px; line-height: 1.5; }
+    .help details { border: 1px solid #d0d7de; border-radius: 8px; padding: 10px 14px; margin-bottom: 10px; background: #fff; }
+    .help summary { font-weight: bold; cursor: pointer; }
+    .help ol, .help ul { padding-left: 20px; margin: 8px 0; }
+    .help .tip { background: #ddf4ff; border-radius: 6px; padding: 8px 12px; margin-top: 8px; }
     #logs { text-align: left; margin-top: 20px; font-size: 14px; max-height: 250px; overflow-y: auto; background: #f6f8fa; padding: 10px; border-radius: 6px; display: none; }
   </style>
 </head>
@@ -42,6 +49,52 @@
     </div>
 
     <div id="logs"></div>
+  </div>
+
+  <div class="help">
+    <details open>
+      <summary>🚀 Première utilisation</summary>
+      <ol>
+        <li><b>Installez l'application</b> sur votre compte GitHub :
+          <a href="https://github.com/apps/partage-cours-dledu/installations/new" target="_blank">installer « partage-cours-dledu »</a>.
+          Choisissez <b>« All repositories »</b> pour que vos futurs dépôts soient inclus automatiquement, puis cliquez sur <b>Install</b>.</li>
+        <li>Revenez sur cette page. Si vous êtes sur <b>votre Chromebook</b> ou un ordinateur personnel, cochez <b>« Se rappeler de moi »</b>.</li>
+        <li>Cliquez sur <b>« Partager tous mes dépôts »</b>. Un code de 8 caractères s'affiche.</li>
+        <li>Cliquez sur le lien <b>« Ouvrir la page de validation GitHub »</b>, collez le code, puis cliquez sur <b>Continue</b> et <b>Authorize</b>.</li>
+        <li>Revenez sur cette page : vos dépôts sont partagés automatiquement en quelques secondes. ✅</li>
+      </ol>
+    </details>
+
+    <details open>
+      <summary>🔁 J'ai créé un nouveau dépôt</summary>
+      <p>Le partage n'est <b>pas automatique</b> : à chaque fois que vous créez un nouveau dépôt,
+        <b>revenez sur cette page et recliquez sur « Partager tous mes dépôts »</b>.</p>
+      <ul>
+        <li>Si vous avez coché « Se rappeler de moi », il n'y a pas de code à retaper : un clic suffit.</li>
+        <li>Les dépôts déjà partagés ne sont pas dupliqués, ils apparaissent comme « Déjà partagé ».</li>
+      </ul>
+      <div class="tip">💡 Astuce : ajoutez cette page à vos favoris.</div>
+    </details>
+
+    <details>
+      <summary>🔒 Je ne veux plus partager un dépôt</summary>
+      <ol>
+        <li>Sur GitHub, ouvrez le dépôt, puis l'onglet <b>Settings</b>.</li>
+        <li>Dans le menu de gauche : <b>Collaborators</b>.</li>
+        <li>À côté de <b>dledu</b>, cliquez sur <b>Remove</b>.</li>
+      </ol>
+      <p>⚠️ Si vous recliquez ensuite sur « Partager tous mes dépôts », ce dépôt sera de nouveau partagé.</p>
+    </details>
+
+    <details>
+      <summary>❓ Ça ne marche pas</summary>
+      <ul>
+        <li><b>« Aucun dépôt accessible »</b> : l'application n'est pas installée sur votre compte, ou pas sur « All repositories ». Refaites l'étape 1.</li>
+        <li><b>Le code a expiré</b> : il est valable 15 minutes. Recliquez sur le bouton pour en obtenir un nouveau.</li>
+        <li><b>Sur un PC partagé</b> : ne cochez pas « Se rappeler de moi ». Si vous l'avez fait par erreur, cliquez sur « Se déconnecter ».</li>
+        <li>Sinon, montrez le message affiché dans le cadre gris à votre professeur.</li>
+      </ul>
+    </details>
   </div>
 
   <script>
